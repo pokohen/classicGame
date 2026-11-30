@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레트로 아케이드 - 고전 게임 모음</title>
+<meta name="description" content="스네이크, 벽돌깨기, 지뢰찾기 등 누구나 아는 고전 게임을 브라우저에서 바로 즐기세요.">
+<style>
+:root{
+  --bg:#0d0b1e; --bg2:#171433; --card:#1d1a40; --line:#2f2a66;
+  --text:#f1efff; --muted:#a5a0d6; --accent:#ff4fa3; --accent2:#33e0ff; --accent3:#ffd84a;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  line-height:1.6; min-height:100vh;
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(255,79,163,.18), transparent 40%),
+    radial-gradient(circle at 90% 10%, rgba(51,224,255,.15), transparent 40%);
+}
+body::after{ /* CRT scanline */
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:50;
+  background:repeating-linear-gradient(0deg, rgba(0,0,0,.12) 0 1px, transparent 1px 3px);
+  mix-blend-mode:multiply; opacity:.5;
+}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.pixel{font-family:"Press Start 2P","Courier New",monospace;letter-spacing:1px}
+
+/* header */
+header{position:sticky;top:0;z-index:40;background:rgba(13,11,30,.88);backdrop-filter:blur(10px);border-bottom:2px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem}
+.logo i{font-style:normal;display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#7a4dff);box-shadow:0 0 14px rgba(255,79,163,.6)}
+.logo b{color:var(--accent3)}
+nav ul{display:flex;gap:4px;list-style:none}
+nav a{padding:8px 12px;border-radius:8px;color:var(--muted);font-size:.92rem;font-weight:600}
+nav a:hover{color:var(--text);background:var(--bg2)}
+@media(max-width:640px){nav ul{display:none}}
+
+/* hero */
+.hero{padding:64px 0 40px;text-align:center}
+.hero .tag{display:inline-block;font-size:.7rem;color:var(--accent2);border:1px solid var(--accent2);padding:5px 10px;border-radius:4px;margin-bottom:22px;text-shadow:0 0 8px var(--accent2)}
+.hero h1{font-size:clamp(1.9rem,6vw,3.6rem);line-height:1.2;font-weight:900}
+.hero h1 span{background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);margin:18px auto 28px;max-width:520px}
+.btn{display:inline-block;padding:13px 26px;border-radius:10px;font-weight:800;border:0;cursor:pointer;font-size:1rem;font-family:inherit}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 5px 0 #b02870;transition:.1s}
+.btn-primary:hover{transform:translateY(2px);box-shadow:0 3px 0 #b02870}
+.btn-primary:active{transform:translateY(5px);box-shadow:0 0 0 #b02870}
+.stats{display:flex;justify-content:center;gap:32px;margin-top:40px;flex-wrap:wrap}
+.stats div{text-align:center}
+.stats strong{display:block;font-size:1.6rem;color:var(--accent3)}
+.stats small{color:var(--muted)}
+
+/* toolbar */
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:20px 0 22px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:var(--muted);cursor:pointer;font:inherit;font-size:.88rem;font-weight:600}
+.chip:hover{color:var(--text)}
+.chip.on{background:var(--accent2);border-color:var(--accent2);color:#06202a}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools input,.tools select{background:var(--bg2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 13px;font:inherit;font-size:.9rem}
+.tools input{width:200px}
+.tools input:focus,.tools select:focus{outline:2px solid var(--accent2);outline-offset:1px}
+h2.sec{font-size:1.3rem;margin:8px 0 4px}
+.sub{color:var(--muted);font-size:.9rem}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:18px;margin-bottom:40px}
+.card{position:relative;background:var(--card);border:2px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:.18s;display:flex;flex-direction:column;cursor:pointer}
+.card:hover,.card:focus-visible{transform:translateY(-5px);border-color:var(--accent);box-shadow:0 10px 28px rgba(255,79,163,.25);outline:none}
+.thumb{height:130px;display:grid;place-items:center;font-size:3.6rem;position:relative;background:var(--c1)}
+.thumb::before{content:"";position:absolute;inset:0;background:
+  linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/16px 16px,
+  linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/16px 16px}
+.thumb span{position:relative;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35));transition:.2s}
+.card:hover .thumb span{transform:scale(1.18) rotate(-6deg)}
+.badge{position:absolute;top:10px;left:10px;font-size:.68rem;font-weight:800;padding:3px 8px;border-radius:5px;background:var(--accent3);color:#2b2200;z-index:2}
+.fav{position:absolute;top:8px;right:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:1.1rem;cursor:pointer}
+.fav:hover{background:rgba(0,0,0,.7)}
+.fav.on{color:var(--accent)}
+.body{padding:14px 15px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.body h3{font-size:1.05rem}
+.body p{font-size:.84rem;color:var(--muted);flex:1}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--muted);margin-top:6px}
+.stars{color:var(--accent3);letter-spacing:1px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:50px 0}
+.soon{position:absolute;inset:0;background:rgba(13,11,30,.55);display:none}
+
+/* highlight */
+.feature{display:grid;grid-template-columns:1.1fr 1fr;gap:0;background:linear-gradient(135deg,#2a1b5e,#14264f);border:2px solid var(--line);border-radius:18px;overflow:hidden;margin:10px 0 44px}
+.feature .l{padding:36px}
+.feature .l h3{font-size:1.7rem;margin:8px 0}
+.feature .l p{color:var(--muted);margin-bottom:20px}
+.feature .r{display:grid;place-items:center;font-size:6rem;background:rgba(0,0,0,.25)}
+@media(max-width:700px){.feature{grid-template-columns:1fr}.feature .r{padding:20px;font-size:4.5rem}}
+
+footer{border-top:2px solid var(--line);padding:30px 0 40px;color:var(--muted);font-size:.85rem;text-align:center;background:var(--bg2)}
+footer .pixel{font-size:.6rem;color:var(--accent2);margin-bottom:10px}
+
+/* toast */
+#toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,30px);background:var(--accent3);color:#2b2200;padding:12px 20px;border-radius:10px;font-weight:700;opacity:0;transition:.25s;z-index:100;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="#top" class="logo"><i>🕹️</i><span>레트로<b>아케이드</b></span></a>
+    <nav>
+      <ul>
+        <li><a href="#games">게임</a></li>
+        <li><a href="#pick">오늘의 추천</a></li>
+        <li><a href="#" id="navFav">즐겨찾기</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <span class="tag pixel">INSERT COIN</span>
+      <h1>추억의 고전 게임,<br><span>설치 없이 바로 플레이</span></h1>
+      <p>스네이크, 벽돌깨기, 지뢰찾기까지. 손에 익은 게임을 브라우저에서 가볍게 즐겨보세요.</p>
+      <a class="btn btn-primary" href="#games">게임 시작하기 ▶</a>
+      <div class="stats">
+        <div><strong id="statCount">0</strong><small>게임</small></div>
+        <div><strong>무료</strong><small>광고·가입 없음</small></div>
+        <div><strong id="statFav">0</strong><small>내 즐겨찾기</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="pick">
+    <div class="feature">
+      <div class="l">
+        <span class="pixel" style="font-size:.6rem;color:var(--accent3)">TODAY'S PICK</span>
+        <h3 id="pickTitle">오늘의 추천 게임</h3>
+        <p id="pickDesc"></p>
+        <button class="btn btn-primary" id="pickBtn">지금 플레이 ▶</button>
+      </div>
+      <div class="r" id="pickIcon">🐍</div>
+    </div>
+  </section>
+
+  <section class="wrap" id="games">
+    <h2 class="sec">전체 게임</h2>
+    <p class="sub">카테고리를 고르거나 검색해 보세요. ♥ 를 눌러 즐겨찾기에 담을 수 있어요.</p>
+    <div class="toolbar">
+      <div class="chips" id="chips"></div>
+      <div class="tools">
+        <input id="q" type="search" placeholder="게임 검색…" aria-label="게임 검색">
+        <select id="sort" aria-label="정렬">
+          <option value="pop">인기순</option>
+          <option value="name">이름순</option>
+          <option value="new">최신순</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="pixel">GAME OVER? CONTINUE ▶</div>
+    <p>© 2026 레트로 아케이드 · 모든 게임은 오리지널 구현입니다.</p>
+  </div>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+const GAMES = [
+  {id:"snake",   name:"스네이크",     icon:"🐍", cat:"arcade",  c:"#14532d", pop:98, d:6, stars:5, desc:"먹이를 먹고 길어지는 뱀. 벽과 자기 몸에 부딪히지 마세요.", time:"3분", ready:false},
+  {id:"breakout",name:"벽돌깨기",     icon:"🧱", cat:"arcade",  c:"#7c2d12", pop:95, d:5, stars:5, desc:"공을 튕겨 모든 벽돌을 부수는 클래식 액션.", time:"5분", ready:false},
+  {id:"pong",    name:"퐁",           icon:"🏓", cat:"arcade",  c:"#1e3a8a", pop:90, d:4, stars:4, desc:"패들로 공을 주고받는 최초의 비디오 게임 스타일.", time:"2분", ready:false},
+  {id:"blocks",  name:"블록 쌓기",    icon:"🟦", cat:"puzzle",  c:"#4c1d95", pop:99, d:6, stars:5, desc:"떨어지는 블록을 맞춰 줄을 지우세요.", time:"10분", ready:false},
+  {id:"mine",    name:"지뢰찾기",     icon:"💣", cat:"puzzle",  c:"#374151", pop:93, d:7, stars:5, desc:"숫자 힌트로 지뢰를 피해 모든 칸을 여세요.", time:"5분", ready:false},
+  {id:"2048",    name:"합치기 2048",  icon:"🔢", cat:"puzzle",  c:"#92400e", pop:88, d:5, stars:4, desc:"같은 숫자를 밀어 합쳐 2048 타일을 만드세요.", time:"7분", ready:false},
+  {id:"sudoku",  name:"스도쿠",       icon:"🔟", cat:"puzzle",  c:"#0f4c5c", pop:80, d:8, stars:4, desc:"가로·세로·3×3 칸에 1~9를 겹치지 않게 채우기.", time:"15분", ready:false},
+  {id:"memory",  name:"카드 짝 맞추기",icon:"🃏", cat:"puzzle",  c:"#831843", pop:75, d:2, stars:4, desc:"뒤집힌 카드의 같은 그림 짝을 기억해 맞추세요.", time:"3분", ready:false},
+  {id:"tictactoe",name:"틱택토",      icon:"⭕", cat:"board",   c:"#312e81", pop:70, d:1, stars:3, desc:"3목을 먼저 완성하면 승리. 컴퓨터와 대결!", time:"1분", ready:false},
+  {id:"othello", name:"리버시",       icon:"⚫", cat:"board",   c:"#065f46", pop:78, d:6, stars:4, desc:"상대 돌을 끼워 뒤집어 판을 장악하세요.", time:"10분", ready:false},
+  {id:"omok",    name:"오목",         icon:"🎯", cat:"board",   c:"#78350f", pop:82, d:5, stars:4, desc:"가로·세로·대각선으로 다섯 알을 먼저 이으면 승리.", time:"8분", ready:false},
+  {id:"solitaire",name:"클론다이크 카드",icon:"♠️",cat:"card",   c:"#14532d", pop:92, d:6, stars:5, desc:"카드를 순서대로 쌓아 올리는 1인용 카드 게임.", time:"10분", ready:false},
+  {id:"invaders",name:"우주 침략자",  icon:"👾", cat:"arcade",  c:"#1e1b4b", pop:91, d:6, stars:5, desc:"내려오는 외계인 군단을 레이저로 막아내세요.", time:"6분", ready:false},
+  {id:"hangman", name:"행맨",         icon:"🔤", cat:"word",    c:"#3f3f46", pop:60, d:3, stars:3, desc:"글자를 하나씩 추리해 숨은 단어를 맞히세요.", time:"3분", ready:false},
+  {id:"dodge",   name:"운석 피하기",  icon:"☄️", cat:"arcade",  c:"#111827", pop:72, d:4, stars:3, desc:"쏟아지는 운석을 끝까지 피해 오래 살아남으세요.", time:"2분", ready:false},
+  {id:"slide",   name:"슬라이딩 퍼즐",icon:"🧩", cat:"puzzle",  c:"#0c4a6e", pop:65, d:5, stars:3, desc:"타일을 밀어 숫자를 순서대로 맞추세요.", time:"5분", ready:false},
+];
+const CATS = {all:"전체", arcade:"아케이드", puzzle:"퍼즐", board:"보드", card:"카드", word:"단어"};
+const $ = s => document.querySelector(s);
+const state = {cat:"all", q:"", sort:"pop", favOnly:false};
+let favs = [];
+try{ favs = JSON.parse(localStorage.getItem("favs")||"[]"); }catch(e){}
+const saveFavs = () => { try{ localStorage.setItem("favs", JSON.stringify(favs)); }catch(e){} };
+
+function toast(msg){
+  const t=$("#toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove("show"),1800);
+}
+function play(g){
+  if(g.ready){ location.href=`games/${g.id}.html`; }
+  else toast(`'${g.name}' 은(는) 아직 준비 중이에요 🚧`);
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function renderChips(){
+  $("#chips").innerHTML = Object.entries(CATS).map(([k,v])=>
+    `<button class="chip ${state.cat===k&&!state.favOnly?"on":""}" data-cat="${k}">${v}</button>`).join("")
+    + `<button class="chip ${state.favOnly?"on":""}" data-fav="1">♥ 즐겨찾기</button>`;
+}
+function renderGrid(){
+  let list = GAMES.filter(g =>
+    (state.cat==="all"||g.cat===state.cat) &&
+    (!state.favOnly || favs.includes(g.id)) &&
+    (g.name+g.desc).toLowerCase().includes(state.q.toLowerCase()));
+  const s = state.sort;
+  list.sort((a,b)=> s==="name" ? a.name.localeCompare(b.name,"ko") : s==="new" ? GAMES.indexOf(b)-GAMES.indexOf(a) : b.pop-a.pop);
+  $("#grid").innerHTML = list.length ? list.map(g=>`
+    <article class="card" tabindex="0" data-id="${g.id}" aria-label="${esc(g.name)}">
+      <div class="thumb" style="--c1:${g.c}">
+        ${g.pop>=95?'<span class="badge">HOT</span>':''}
+        <button class="fav ${favs.includes(g.id)?"on":""}" data-fav-id="${g.id}" aria-label="즐겨찾기">${favs.includes(g.id)?"♥":"♡"}</button>
+        <span>${g.icon}</span>
+      </div>
+      <div class="body">
+        <h3>${esc(g.name)}</h3>
+        <p>${esc(g.desc)}</p>
+        <div class="meta"><span class="stars">${"★".repeat(g.stars)}${"☆".repeat(5-g.stars)}</span><span>⏱ ${g.time} · ${CATS[g.cat]}</span></div>
+      </div>
+    </article>`).join("") : `<div class="empty">😢 조건에 맞는 게임이 없어요.</div>`;
+  $("#statFav").textContent = favs.length;
+}
+function pickToday(){
+  const d=new Date(); const g=GAMES[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%GAMES.length];
+  $("#pickTitle").textContent=g.name; $("#pickDesc").textContent=g.desc; $("#pickIcon").textContent=g.icon;
+  $("#pickBtn").onclick=()=>play(g);
+}
+
+$("#chips").addEventListener("click",e=>{
+  const b=e.target.closest(".chip"); if(!b) return;
+  if(b.dataset.fav){ state.favOnly=!state.favOnly; }
+  else { state.cat=b.dataset.cat; state.favOnly=false; }
+  renderChips(); renderGrid();
+});
+$("#grid").addEventListener("click",e=>{
+  const f=e.target.closest("[data-fav-id]");
+  if(f){
+    e.stopPropagation();
+    const id=f.dataset.favId;
+    favs = favs.includes(id) ? favs.filter(x=>x!==id) : [...favs,id];
+    saveFavs(); renderGrid(); return;
+  }
+  const c=e.target.closest(".card"); if(c) play(GAMES.find(g=>g.id===c.dataset.id));
+});
+$("#grid").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&e.target.classList.contains("card")) play(GAMES.find(g=>g.id===e.target.dataset.id));
+});
+$("#q").addEventListener("input",e=>{state.q=e.target.value;renderGrid();});
+$("#sort").addEventListener("change",e=>{state.sort=e.target.value;renderGrid();});
+$("#navFav").addEventListener("click",e=>{
+  e.preventDefault(); state.favOnly=true; renderChips(); renderGrid();
+  $("#games").scrollIntoView({behavior:"smooth"});
+});
+
+$("#statCount").textContent=GAMES.length;
+renderChips(); renderGrid(); pickToday();
+</script>
+</body>
+</html>
